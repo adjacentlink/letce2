@@ -1,4 +1,4 @@
-FROM fedora:41
+FROM fedora:45
 
 RUN mkdir -p /opt/built
 
