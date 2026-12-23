@@ -39,10 +39,17 @@ import re
 import traceback
 import shutil
 from collections import namedtuple, defaultdict
-from pkg_resources import resource_filename
+
+if sys.version_info >= (3,9):
+    import importlib.resources
+else:
+    from pkg_resources import resource_filename
+
 from mako.template import Template
 from .safe_parser import create_safe_parser
 from letce2.utils.filesystem import mkdir_p
+
+
 
 try:
     import ConfigParser as configparser
@@ -204,8 +211,13 @@ def build_configuration(experiment_configurations,
         # did not find template
         if plugin_module:
             try:
-                return resource_filename(plugin_module,
-                                         'templates/%s' % template)
+                if sys.version_info >= (3,9):
+                    ref = importlib.resources.files(plugin_module) / f'templates/{template}'
+                    with importlib.resources.as_file(ref) as path:
+                        return str(path)
+                else:
+                    return resource_filename(plugin_module,
+                                             f'templates/{template}')
             except:
                 pass
 
